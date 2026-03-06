@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Burger House | Hamburgueria Artesanal</title>
+    <style>
+        /* --- Variáveis e Reset --- */
+        :root {
+            --primary-color: #ffb703;
+            --primary-hover: #e09f00;
+            --bg-dark: #0f0f0f;
+            --bg-card: #1c1c1c;
+            --text-main: #ffffff;
+            --text-muted: #cccccc;
+            --whatsapp-green: #25d366;
+            --font-family: Arial, Helvetica, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+            transition: 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        /* --- Animações de Entrada --- */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --- Header --- */
+        header {
+            background-color: rgba(17, 17, 17, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid #333;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary-color);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        nav ul {
+            display: flex;
+            gap: 25px;
+        }
+
+        nav a {
+            color: white;
+            font-weight: 500;
+            position: relative;
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 0;
+            background-color: var(--primary-color);
+            transition: width 0.3s;
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 1001;
+        }
+
+        /* --- Hero Section --- */
+        .hero {
+            height: 100vh;
+            /* Usando uma imagem de fundo genérica de alta qualidade, mas mantendo o estilo */
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.6)), url("https://images.unsplash.com/photo-1550547660-d9450f859349?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80") center/cover fixed;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 20px;
+            position: relative;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.8);
+            animation: fadeInDown 1s ease-out;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            margin-bottom: 30px;
+            max-width: 700px;
+            animation: fadeInUp 1s ease-out 0.3s backwards;
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            padding: 15px 40px;
+            border-radius: 50px;
+            color: black;
+            font-weight: bold;
+            font-size: 1.1rem;
+            display: inline-block;
+            box-shadow: 0 4px 15px rgba(255, 183, 3, 0.4);
+            animation: fadeInUp 1s ease-out 0.6s backwards;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 183, 3, 0.6);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        /* --- Seções Gerais --- */
+        section {
+            padding: 100px 5%;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 60px;
+            color: var(--primary-color);
+            position: relative;
+            display: inline-block;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 4px;
+            background: white;
+            margin: 10px auto 0;
+            border-radius: 2px;
+        }
+
+        /* --- Cardápio --- */
+        .cardapio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #333;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(255, 183, 3, 0.15);
+            border-color: var(--primary-color);
+        }
+
+        .card-img-wrapper {
+            overflow: hidden;
+            position: relative;
+            height: 220px;
+        }
+
+        .card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Garante que a imagem cubra a área sem distorcer */
+            transition: transform 0.5s ease;
+        }
+
+        .card:hover img {
+            transform: scale(1.1);
+        }
+
+        .card-content {
+            padding: 25px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: white;
+        }
+
+        .card p {
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            flex-grow: 1;
+            font-size: 1rem;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+            border-top: 1px solid #333;
+            padding-top: 15px;
+        }
+
+        .preco {
+            color: var(--primary-color);
+            font-size: 1.4rem;
+            font-weight: 800;
+        }
+
+        .btn-pedir {
+            background-color: var(--whatsapp-green);
+            padding: 10px 25px;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            text-align: center;
+            display: inline-block;
+            transition: all 0.3s;
+        }
+
+        .btn-pedir:hover {
+            background-color: #1ebc57;
+            box-shadow: 0 4px 10px rgba(37, 211, 102, 0.4);
+        }
+
+        /* --- Seção CTA Chamativo --- */
+        .cta-section {
+            background: linear-gradient(135deg, var(--bg-card) 0%, #2a2a2a 100%);
+            text-align: center;
+            border-radius: 20px;
+            margin: 40px 5%;
+            padding: 60px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,183,3,0.1) 0%, rgba(0,0,0,0) 70%);
+            animation: rotateBG 10s linear infinite;
+        }
+
+        .btn-pulse {
+            background-color: var(--primary-color);
+            color: black;
+            padding: 18px 50px;
+            border-radius: 50px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            z-index: 2;
+            animation: pulse 2s infinite;
+        }
+
+        .btn-pulse:hover {
+            background-color: #fff;
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 183, 3, 0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(255, 183, 3, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 183, 3, 0); }
+        }
+
+        @keyframes rotateBG {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* --- Localização --- */
+        .localizacao-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+            background-color: var(--bg-card);
+            padding: 40px;
+            border-radius: 20px;
+        }
+
+        .info-contato {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .info-item {
+            margin-bottom: 30px;
+            padding-left: 10px;
+            border-left: 3px solid var(--primary-color);
+            transition: transform 0.3s;
+        }
+
+        .info-item:hover {
+            transform: translateX(10px);
+        }
+
+        .info-item h3 {
+            color: var(--primary-color);
+            margin-bottom: 5px;
+            font-size: 1.3rem;
+        }
+
+        .info-item p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .mapa-wrapper {
+            flex: 1;
+            min-width: 300px;
+            height: 350px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            border: 2px solid #333;
+        }
+
+        /* --- Footer --- */
+        footer {
+            background-color: #000;
+            padding: 50px 20px;
+            text-align: center;
+            border-top: 1px solid #333;
+            margin-top: 50px;
+        }
+
+        /* --- Botão Flutuante --- */
+        .whatsapp-float {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: var(--whatsapp-green);
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4);
+            z-index: 2000;
+            transition: all 0.3s;
+        }
+
+        .whatsapp-float:hover {
+            transform: scale(1.1) rotate(10deg);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: #ff0000;
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--bg-dark);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-5px);}
+            60% {transform: translateY(-3px);}
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            nav { display: none; }
+            .mobile-menu-btn { display: block; }
+            
+            nav.active {
+                display: block;
+                position: absolute;
+                top: 70px;
+                left: 0;
+                width: 100%;
+                background-color: #111;
+                padding: 20px;
+                border-bottom: 2px solid var(--primary-color);
+                box-shadow: 0 5px 10px rgba(0,0,0,0.5);
+            }
+            nav.active ul {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn-pulse {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">Burger House</div>
+        <nav id="nav-menu">
+            <ul>
+                <li><a href="#inicio">Início</a></li>
+                <li><a href="#cardapio">Cardápio</a></li>
+                <li><a href="#localizacao">Localização</a></li>
+            </ul>
+        </nav>
+        <div class="mobile-menu-btn" onclick="toggleMenu()">☰</div>
+    </header>
+
+    <section id="inicio" class="hero">
+        <h1>O Sabor que <span style="color:var(--primary-color)">Conecta</span> 🍔</h1>
+        <p>Hambúrguer artesanal com ingredientes frescos. A melhor experiência gastronômica da cidade.</p>
+        <a href="#cardapio" class="btn">Explorar Menu</a>
+    </section>
+
+    <section id="cardapio">
+        <h2 class="section-title reveal">Nossos Lanches</h2>
+        
+        <div class="cardapio-grid">
+            
+            <!-- Item 1: X-Burger (Usando Imagem 1 - Hambúrguer Refinado) -->
+            <div class="card reveal">
+                <div class="card-img-wrapper">
+                    <img src="https://z-cdn-media.chatglm.cn/files/490e4445-4408-4293-be4c-1eda39cc60fd.jpg?auth_key=1872759534-8066f6f4be884797b05366ca1d66ba3b-0-07aa6cbe7b34d0eb2b851738a9decfea" alt="X-Burger">
+                </div>
+                <div class="card-content">
+                    <h3>X-Burger</h3>
+                    <p>O clássico que nunca sai de moda. Pão brioche, hambúrguer 160g, queijo prato e molho da casa.</p>
+                    <div class="card-footer">
+                        <span class="preco">R$ 22,90</span>
+                        <a class="btn-pedir" href="https://wa.me/5521983481076?text=Quero%20pedir%20X-Burger" target="_blank">Pedir</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 2: X-Salada (Reutilizando Imagem 1 - Parece ter salada/legumes) -->
+            <div class="card reveal">
+                <div class="card-img-wrapper">
+                    <img src="https://z-cdn-media.chatglm.cn/files/490e4445-4408-4293-be4c-1eda39cc60fd.jpg?auth_key=1872759534-8066f6f4be884797b05366ca1d66ba3b-0-07aa6cbe7b34d0eb2b851738a9decfea" alt="X-Salada">
+                </div>
+                <div class="card-content">
+                    <h3>X-Salada</h3>
+                    <p>Opção leve e fresca. Pão, carne suculenta, queijo, alface americana crocante e tomate.</p>
+                    <div class="card-footer">
+                        <span class="preco">R$ 24,90</span>
+                        <a class="btn-pedir" href="https://wa.me/5521983481076?text=Quero%20pedir%20X-Salada" target="_blank">Pedir</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 3: X-Bacon (Usando Imagem 2 - Duplo com queijo) -->
+            <div class="card reveal">
+                <div class="card-img-wrapper">
+                    <img src="https://z-cdn-media.chatglm.cn/files/dfb8e7ec-5320-45f3-b6e8-0ac61b029bd6.jpg?auth_key=1872759534-329bc820968042b5b64fdd0bbd0734ab-0-326152f60b2a1b55d78275089000dd57" alt="X-Bacon">
+                </div>
+                <div class="card-content">
+                    <h3>X-Bacon</h3>
+                    <p>Para os amantes de bacon. Pão australiano, blend de carnes, cheddar cremoso e bacon em tiras.</p>
+                    <div class="card-footer">
+                        <span class="preco">R$ 26,90</span>
+                        <a class="btn-pedir" href="https://wa.me/5521983481076?text=Quero%20pedir%20X-Bacon" target="_blank">Pedir</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 4: Batata Frita (Usando Imagem 4 - Bandeja com batatas) -->
+            <div class="card reveal">
+                <div class="card-img-wrapper">
+                    <img src="https://z-cdn-media.chatglm.cn/files/4863ac3a-13b9-4bf2-9ae4-c28bd1571748.jpg?auth_key=1872759534-f6265d24b730493a9eeecd8ae90dfe06-0-3cdfa06df2d84712e95400b9e6416c0d" alt="Batata Frita">
+                </div>
+                <div class="card-content">
+                    <h3>Batata Frita</h3>
+                    <p>Acompanhamento indispensável. Porção generosa de batatas sequinhas e crocantes.</p>
+                    <div class="card-footer">
+                        <span class="preco">R$ 16,00</span>
+                        <a class="btn-pedir" href="https://wa.me/5521983481076?text=Quero%20pedir%20Batata" target="_blank">Pedir</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item 5: Refrigerante (Usando Imagem 3 - Pôster com Coca-Cola) -->
+            <div class="card reveal">
+                <div class="card-img-wrapper">
+                    <img src="https://z-cdn-media.chatglm.cn/files/d7648b9e-1f44-47f2-86d3-111b75a4a966.jpg?auth_key=1872759534-a0530b1df7e64b298cda34d48d8a6f3b-0-d007ba69a04f2406cd92b2d6b65cc121" alt="Refrigerante">
+                </div>
+                <div class="card-content">
+                    <h3>Refrigerante</h3>
+                    <p>Para matar a sede. Lata 350ml (Coca-Cola, Guaraná Antarctica ou Fanta).</p>
+                    <div class="card-footer">
+                        <span class="preco">R$ 7,00</span>
+                        <a class="btn-pedir" href="https://wa.me/5521983481076?text=Quero%20pedir%20Refrigerante" target="_blank">Pedir</a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <div class="cta-section reveal">
+        <h2 style="font-size: 2rem; margin-bottom: 20px; position: relative; z-index: 2;">Está com fome?</h2>
+        <p style="margin-bottom: 30px; font-size: 1.1rem; color: #ddd; position: relative; z-index: 2;">Faça seu pedido agora e receba em casa.</p>
+        <a href="https://wa.me/5521983481076" class="btn-pulse">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="black"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-8.683-2.031-9.667-.272-.099-.47-.149-.669-.149-.198 0-.423.001-.647.001-.224 0-.593.084-.903.422-.31.337-1.186 1.16-1.186 2.83 0 1.669 1.217 3.281 1.387 3.509.17.228 2.394 3.656 5.801 5.125 2.308.996 2.779.797 3.281.747.502-.049 1.608-.658 1.835-1.293.227-.635.227-1.179.159-1.293z"/></svg>
+            FAZER PEDIDO
+        </a>
+    </div>
+
+    <section id="localizacao">
+        <h2 class="section-title reveal">Encontre-nos</h2>
+        
+        <div class="localizacao-container reveal">
+            <div class="info-contato">
+                <div class="info-item">
+                    <h3>📍 Endereço</h3>
+                    <p>Rio de Janeiro, RJ</p>
+                </div>
+                <div class="info-item">
+                    <h3>📞 Contato</h3>
+                    <p>(21) 98348-1076</p>
+                </div>
+                <div class="info-item">
+                    <h3>🕐 Horário</h3>
+                    <p>Terça a Domingo: 18:00 às 23:30</p>
+                </div>
+            </div>
+
+            <div class="mapa-wrapper">
+                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3675.155355382759!2d-43.17289662374374!3d-22.90682657929189!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x997e6073f7b5b5%3A0x6b4b4b4b4b4b4b4b!2sRio%20de%20Janeiro%2C%20RJ!5e0!3m2!1spt-BR!2sbr!4v1700000000000!5m2!1spt-BR!2sbr" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="logo" style="margin-bottom: 15px;">Burger House</div>
+        <p>&copy; 2026 Burger House. Feito com sabor.</p>
+    </footer>
+
+    <a href="https://wa.me/5521983481076" class="whatsapp-float" target="_blank" aria-label="Falar no WhatsApp">
+        <div class="notification-badge">1</div>
+        <svg xmlns="http://www.w3.org/2000/svg" width="35" height="35" viewBox="0 0 24 24" fill="white"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-8.683-2.031-9.667-.272-.099-.47-.149-.669-.149-.198 0-.423.001-.647.001-.224 0-.593.084-.903.422-.31.337-1.186 1.16-1.186 2.83 0 1.669 1.217 3.281 1.387 3.509.17.228 2.394 3.656 5.801 5.125 2.308.996 2.779.797 3.281.747.502-.049 1.608-.658 1.835-1.293.227-.635.227-1.179.159-1.293z"/></svg>
+    </a>
+
+    <script>
+        function toggleMenu() {
+            const nav = document.getElementById('nav-menu');
+            nav.classList.toggle('active');
+        }
+
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: "0px 0px -50px 0px"
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => {
+            observer.observe(el);
+        });
+
+        document.querySelectorAll('.btn-pedir').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                const originalText = this.innerText;
+                this.innerText = "Redirecionando...";
+                this.style.backgroundColor = "#fff";
+                this.style.color = "#25d366";
+                
+                setTimeout(() => {
+                    this.innerText = originalText;
+                    this.style.backgroundColor = "";
+                    this.style.color = "";
+                }, 2000);
+            });
+        });
+    </script>
+</body>
+</html>
